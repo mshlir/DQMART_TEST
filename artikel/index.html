@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Artikel — DQMART OMI</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div style="background:#fff;border-bottom:1px solid #f3f4f6;padding:22px 0">
+  <div class="wrap"><h1 style="font-size:1.5rem;font-weight:800">Artikel & Informasi</h1>
+  <p style="font-size:13px;color:#6b7280;margin-top:4px">Promo, tips belanja, dan berita terkini</p></div>
+</div>
+<div class="wrap" style="padding-top:28px;padding-bottom:48px">
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px">
+    <input id="q" type="text" placeholder="Cari artikel..." style="border:1.5px solid #e5e7eb;border-radius:10px;padding:8px 16px;font-size:13px;outline:none;flex:1;min-width:160px">
+    <select id="cat" style="border:1.5px solid #e5e7eb;border-radius:10px;padding:8px 14px;font-size:13px;outline:none">
+      <option value="">Semua Kategori</option>
+    </select>
+    <button class="btn btn-primary" onclick="go(1)">Cari</button>
+    <button class="btn btn-outline" id="rstBtn" style="display:none" onclick="reset()">Reset</button>
+  </div>
+  <div class="art-grid" id="grid"></div>
+  <div id="pag"></div>
+</div>
+<script type="module">
+import { renderNav, renderFooter, artCard, skelCards, renderPag, supabase } from '../assets/js/app.js'
+renderNav('artikel'); renderFooter()
+document.getElementById('grid').innerHTML = skelCards(9,'16/9')
+const PS=9
+
+const { data: cats } = await supabase.from('categories').select('name,slug').eq('type','article').eq('is_active',true)
+cats?.forEach(c => document.getElementById('cat').innerHTML += `<option value="${c.slug}">${c.name}</option>`)
+
+async function go(pg=1){
+  document.getElementById('grid').innerHTML=skelCards(9,'16/9')
+  const q=document.getElementById('q').value.trim()
+  const cat=document.getElementById('cat').value
+  document.getElementById('rstBtn').style.display=(q||cat)?'flex':'none'
+  let qb=supabase.from('articles').select('*,categories(name),profiles(name)',{count:'exact'}).eq('status','published')
+  if(q) qb=qb.ilike('title',`%${q}%`)
+  const from=(pg-1)*PS
+  qb=qb.order('published_at',{ascending:false}).range(from,from+PS-1)
+  let {data,count}=await qb
+  document.getElementById('grid').innerHTML=data?.length
+    ? data.map(a=>artCard(a,'..')).join('')
+    : `<div class="empty" style="grid-column:1/-1"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><p>Belum ada artikel.</p></div>`
+  renderPag('pag',pg,count||0,PS,'go')
+}
+function reset(){ document.getElementById('q').value=''; document.getElementById('cat').value=''; go(1) }
+document.getElementById('q').addEventListener('keydown',e=>e.key==='Enter'&&go(1))
+window.go=go; window.reset=reset
+go()
+</script>
+</body></html>

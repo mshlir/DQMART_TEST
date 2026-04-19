@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Produk — DQMART OMI</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="wrap" style="padding-top:28px;padding-bottom:48px">
+  <div class="bc"><a href="../">Beranda</a><span>/</span><a href="../produk/">Produk</a><span>/</span><span id="bcName">...</span></div>
+  <div id="detail">
+    <div style="display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:20px;border:1px solid #f3f4f6;overflow:hidden">
+      <div class="ske" style="aspect-ratio:1"></div>
+      <div style="padding:36px"><div class="ske" style="height:14px;width:40%;margin-bottom:12px"></div><div class="ske" style="height:28px;width:90%;margin-bottom:24px"></div><div class="ske" style="height:100px;border-radius:14px;margin-bottom:14px"></div><div class="ske" style="height:36px;width:50%;border-radius:999px"></div></div>
+    </div>
+  </div>
+  <div id="related" style="margin-top:40px;display:none">
+    <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:14px">Produk Serupa</h2>
+    <div class="prod-grid" id="relGrid"></div>
+  </div>
+</div>
+<script type="module">
+import { renderNav, renderFooter, prodCard, supabase, fmt } from '../assets/js/app.js'
+renderNav('produk'); renderFooter()
+const slug = location.pathname.split('/').filter(Boolean).pop()
+const { data: p } = await supabase.from('products').select('*,categories(name,slug)').eq('slug',slug).eq('is_active',true).single()
+if (!p) { document.getElementById('detail').innerHTML='<div class="empty"><p>Produk tidak ditemukan. <a href="../produk/">Kembali</a></p></div>'; }
+else {
+  document.title = `${p.name} — DQMART OMI`
+  document.getElementById('bcName').textContent = p.name
+  const img = p.image ? `<img src="${p.image}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover">` : `<div style="display:flex;flex-direction:column;align-items:center;gap:8px;color:#d1d5db"><svg width="80" height="80" fill="none" stroke="#d1d5db" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg><span style="font-size:13px">Foto belum tersedia</span></div>`
+  const stockBadge = p.stock>0 ? `<span class="sbadge sbadge-ok" style="font-size:13px;padding:6px 16px">Stok: ${p.stock} ${p.unit}</span>` : `<span class="sbadge sbadge-out" style="font-size:13px;padding:6px 16px">Stok Habis</span>`
+  const resellerHTML = p.price_reseller ? `<div style="border-top:1px solid #c7d2fe;margin-top:12px;padding-top:12px"><p style="font-size:12px;color:#6b7280">Harga Reseller</p><p style="font-size:1.25rem;font-weight:700;color:#15803d">${fmt.rupiah(p.price_reseller)}</p></div>` : ''
+  document.getElementById('detail').innerHTML = `
+    <div class="prod-detail">
+      <div class="prod-detail-img">${img}</div>
+      <div class="prod-detail-body">
+        ${p.categories?.name?`<a href="../produk/?cat=${p.categories.slug}" class="badge badge-b" style="margin-bottom:12px;display:inline-block">${p.categories.name}</a>`:''}
+        <h1 style="font-size:1.5rem;font-weight:800;margin-bottom:6px">${p.name}</h1>
+        ${p.sku?`<p style="font-size:12px;color:#9ca3af;margin-bottom:14px">SKU: ${p.sku}</p>`:''}
+        <div class="price-box"><div class="price-main">${fmt.rupiah(p.price)}</div><div class="price-unit">per ${p.unit}</div>${resellerHTML}</div>
+        <div style="margin-bottom:14px">${stockBadge}</div>
+        ${p.description?`<h3 style="font-size:14px;font-weight:700;margin-bottom:6px">Deskripsi</h3><p style="font-size:14px;color:#6b7280;line-height:1.7">${p.description}</p>`:''}
+        <div style="margin-top:22px;padding-top:22px;border-top:1px solid #f3f4f6">
+          <p style="font-size:12px;color:#9ca3af">Untuk pemesanan hubungi tim DQMART OMI langsung.</p>
+          <a href="../produk/" style="font-size:14px;font-weight:600;color:var(--blue);display:inline-block;margin-top:10px">← Kembali ke katalog</a>
+        </div>
+      </div>
+    </div>`
+  if (p.category_id) {
+    const { data: rel } = await supabase.from('products').select('*,categories(name)').eq('category_id',p.category_id).eq('is_active',true).neq('id',p.id).limit(4)
+    if (rel?.length) { document.getElementById('related').style.display='block'; document.getElementById('relGrid').innerHTML=rel.map(r=>prodCard(r,'..')).join('') }
+  }
+}
+</script>
+</body></html>

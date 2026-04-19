@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Artikel — DQMART OMI</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="wrap" style="padding-top:28px;padding-bottom:48px;max-width:940px">
+  <div class="bc"><a href="../">Beranda</a><span>/</span><a href="../artikel/">Artikel</a><span>/</span><span id="bcTitle">...</span></div>
+  <div id="content">
+    <div class="ske" style="aspect-ratio:16/9;border-radius:14px;margin-bottom:22px"></div>
+    <div class="ske" style="height:14px;width:30%;margin-bottom:12px"></div>
+    <div class="ske" style="height:32px;width:90%;margin-bottom:8px"></div>
+    <div class="ske" style="height:32px;width:70%;margin-bottom:22px"></div>
+    <div class="ske" style="height:180px;border-radius:14px"></div>
+  </div>
+  <div id="related" style="margin-top:40px;display:none">
+    <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:14px">Artikel Terkait</h2>
+    <div class="art-grid" id="relGrid"></div>
+  </div>
+</div>
+<script type="module">
+import { renderNav, renderFooter, artCard, supabase, fmt } from '../assets/js/app.js'
+renderNav('artikel'); renderFooter()
+const slug = location.pathname.split('/').filter(Boolean).pop()
+const { data: a } = await supabase.from('articles').select('*,categories(name,slug),profiles(name)').eq('slug',slug).eq('status','published').single()
+if (!a) { document.getElementById('content').innerHTML='<div class="empty"><p>Artikel tidak ditemukan. <a href="../artikel/">Kembali</a></p></div>' }
+else {
+  document.title = `${a.title} — DQMART OMI`
+  document.getElementById('bcTitle').textContent = a.title.substring(0,50)+(a.title.length>50?'...':'')
+  document.getElementById('content').innerHTML = `
+    <div class="art-detail">
+      ${a.thumbnail?`<div class="art-hero"><img src="${a.thumbnail}" alt="${a.title}"></div>`:''}
+      <div class="art-detail-body">
+        ${a.categories?.name?`<span class="art-cat" style="display:inline-block;margin-bottom:12px">${a.categories.name}</span>`:''}
+        <h1 style="font-size:1.75rem;font-weight:800;line-height:1.3;margin-bottom:14px">${a.title}</h1>
+        <div class="art-author">
+          <div class="art-auth-ava">${(a.profiles?.name||'A')[0].toUpperCase()}</div>
+          <div><p style="font-size:14px;font-weight:600;color:#374151">${a.profiles?.name||'Admin'}</p>
+          <p style="font-size:12px;color:#9ca3af">${fmt.date(a.published_at)}</p></div>
+        </div>
+        <div class="prose">${a.body}</div>
+      </div>
+    </div>
+    <div style="margin-top:20px"><a href="../artikel/" style="font-size:14px;font-weight:600;color:var(--blue)">← Kembali ke semua artikel</a></div>`
+  if (a.category_id) {
+    const { data: rel } = await supabase.from('articles').select('*,categories(name),profiles(name)').eq('category_id',a.category_id).eq('status','published').neq('id',a.id).limit(3)
+    if (rel?.length) { document.getElementById('related').style.display='block'; document.getElementById('relGrid').innerHTML=rel.map(r=>artCard(r,'..')).join('') }
+  }
+}
+</script>
+</body></html>

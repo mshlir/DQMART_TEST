@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Pengguna — Admin DQMART</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<div class="adm-wrap">
+<aside class="sidebar">
+  <div class="sb-brand"><a href="../../" target="_blank"><img src="../../assets/images/logo.jpeg" alt="DQMART"></a><p>Panel Admin</p></div>
+  <nav class="sb-nav">
+    <a href="../" class="sb-link"><svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4a2 2 0 012 2v3a2 2 0 01-2 2H5a2 2 0 01-2-2V7zm0 9a2 2 0 012-2h4a2 2 0 012 2v1a2 2 0 01-2 2H5a2 2 0 01-2-2v-1zm10-9a2 2 0 012-2h4a2 2 0 012 2v9a2 2 0 01-2 2h-4a2 2 0 01-2-2V7z"/></svg>Dashboard</a>
+    <p class="sb-sec">Konten</p>
+    <a href="../products/" class="sb-link"><svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>Produk</a>
+    <a href="../articles/" class="sb-link"><svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Artikel</a>
+    <p class="sb-sec">Pengaturan</p>
+    <a href="./" class="sb-link active"><svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>Pengguna</a>
+    <a href="../../" target="_blank" class="sb-link"><svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>Lihat Website</a>
+  </nav>
+  <div class="sb-user">
+    <div class="sb-user-row"><div class="sb-ava" id="sbIni">A</div><div><p id="sbName" style="font-size:13px;font-weight:600;color:#fff"></p><p style="font-size:11px;color:#93c5fd">Admin</p></div></div>
+    <button class="sb-logout" id="logoutBtn"><svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>Keluar</button>
+  </div>
+</aside>
+<div class="adm-main">
+  <div class="adm-topbar"><div><h1>Kelola Pengguna</h1><p>Manajemen akun admin dan pelanggan</p></div><button class="btn btn-primary" onclick="openModal()">+ Tambah</button></div>
+  <div class="adm-content">
+    <div class="fbar">
+      <input id="q" type="text" placeholder="Cari nama atau email...">
+      <select id="roleF"><option value="">Semua Role</option><option value="admin">Admin</option><option value="user">Pelanggan</option></select>
+      <button class="btn btn-primary btn-sm" onclick="go(1)">Filter</button>
+      <button class="btn btn-outline btn-sm" onclick="reset()">Reset</button>
+    </div>
+    <div class="tbl-card"><div class="tbl-scroll">
+      <table><thead><tr><th>Pengguna</th><th>Email</th><th>Role</th><th>Status</th><th>Bergabung</th><th style="text-align:right">Aksi</th></tr></thead>
+      <tbody id="tbody"><tr><td colspan="6" style="text-align:center;padding:28px"><span class="spin spin-b"></span></td></tr></tbody></table>
+    </div><div id="pag" style="padding:14px 18px;border-top:1px solid #f3f4f6"></div></div>
+  </div>
+</div>
+</div>
+
+<div class="modal-bg" id="modal" style="align-items:center">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-hdr"><h2 id="mTitle">Tambah Pengguna</h2><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <div id="mAlert"></div>
+      <form id="uForm">
+        <div class="form-group"><label>Nama <span class="req">*</span></label><input id="fName" class="form-ctrl" required></div>
+        <div class="form-group"><label>Email <span class="req">*</span></label><input id="fEmail" type="email" class="form-ctrl" required></div>
+        <div class="form-group" id="pwGroup"><label>Password</label><input id="fPw" type="password" class="form-ctrl" placeholder="Minimal 8 karakter"><p class="form-hint" id="pwHint" style="display:none">Kosongkan jika tidak ingin mengganti</p></div>
+        <div class="form-row c2">
+          <div class="form-group"><label>Role</label><select id="fRole" class="form-ctrl"><option value="user">Pelanggan</option><option value="admin">Admin</option></select></div>
+          <div class="form-group"><label>Status</label><select id="fActive" class="form-ctrl"><option value="true">Aktif</option><option value="false">Nonaktif</option></select></div>
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary" id="saveBtn">Simpan</button><button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { supabase, requireAdmin, logout, toast } from '../../assets/js/supabase.js'
+const user = await requireAdmin()
+document.getElementById('sbIni').textContent=(user.name||'A')[0].toUpperCase()
+document.getElementById('sbName').textContent=user.name||user.email
+document.getElementById('logoutBtn').onclick=logout
+
+let editId=null,page=1
+const PS=15
+
+async function go(pg=1){
+  page=pg;document.getElementById('tbody').innerHTML=`<tr><td colspan="6" style="text-align:center;padding:28px"><span class="spin spin-b"></span></td></tr>`
+  const q=document.getElementById('q').value.trim(),role=document.getElementById('roleF').value
+  let qb=supabase.from('profiles').select('*',{count:'exact'})
+  if(q)qb=qb.or(`name.ilike.%${q}%,email.ilike.%${q}%`);if(role)qb=qb.eq('role',role)
+  const from=(pg-1)*PS;const {data,count}=await qb.order('created_at',{ascending:false}).range(from,from+PS-1)
+  document.getElementById('tbody').innerHTML=data?.length
+    ? data.map(u=>`<tr>
+        <td><div class="td-row"><div class="sb-ava" style="width:34px;height:34px;font-size:13px;background:${u.role==='admin'?'var(--blue)':'var(--green)'}">${(u.name||'U')[0].toUpperCase()}</div><span style="font-size:13px;font-weight:600">${u.name||'—'}</span></div></td>
+        <td><span style="font-size:13px;color:#6b7280">${u.email||'—'}</span></td>
+        <td><span class="badge ${u.role==='admin'?'badge-b':'badge-g'}">${u.role==='admin'?'Admin':'Pelanggan'}</span></td>
+        <td><span class="badge ${u.is_active?'badge-g':'badge-r'}">${u.is_active?'Aktif':'Nonaktif'}</span></td>
+        <td><span style="font-size:12px;color:#9ca3af">${u.created_at?new Date(u.created_at).toLocaleDateString('id-ID'):'—'}</span></td>
+        <td><div class="tbl-actions"><button class="btn btn-sm btn-outline" onclick="edit('${u.id}')">Edit</button>${u.id!==user.id?`<button class="btn btn-sm btn-danger" onclick="del('${u.id}')">Hapus</button>`:''}</div></td>
+      </tr>`).join('')
+    : `<tr><td colspan="6"><div class="empty"><p>Belum ada pengguna.</p></div></td></tr>`
+  const pages=Math.ceil((count||0)/PS);const pag=document.getElementById('pag')
+  if(pages>1){let h=`<div class="pag"><button class="pag-btn" ${pg===1?'disabled':''} onclick="go(${pg-1})">‹</button>`;for(let i=1;i<=pages;i++)h+=`<button class="pag-btn ${i===pg?'active':''}" onclick="go(${i})">${i}</button>`;h+=`<button class="pag-btn" ${pg===pages?'disabled':''} onclick="go(${pg+1})">›</button></div>`;pag.innerHTML=h}else pag.innerHTML=''
+}
+window.go=go;window.reset=()=>{document.getElementById('q').value='';document.getElementById('roleF').value='';go(1)}
+window.openModal=()=>{editId=null;document.getElementById('mTitle').textContent='Tambah Pengguna';document.getElementById('uForm').reset();document.getElementById('fPw').required=true;document.getElementById('pwHint').style.display='none';document.getElementById('mAlert').innerHTML='';document.getElementById('modal').classList.add('open')}
+window.closeModal=()=>{document.getElementById('modal').classList.remove('open');editId=null}
+window.edit=async(id)=>{
+  editId=id;document.getElementById('mTitle').textContent='Edit Pengguna';document.getElementById('fPw').required=false;document.getElementById('pwHint').style.display='block';document.getElementById('mAlert').innerHTML=''
+  const {data:u}=await supabase.from('profiles').select('*').eq('id',id).single()
+  document.getElementById('fName').value=u.name||'';document.getElementById('fEmail').value=u.email||'';document.getElementById('fRole').value=u.role||'user';document.getElementById('fActive').value=String(u.is_active!==false);document.getElementById('fPw').value=''
+  document.getElementById('modal').classList.add('open')
+}
+window.del=async(id)=>{if(!confirm('Hapus pengguna ini?'))return;await supabase.from('profiles').delete().eq('id',id);toast('Pengguna dihapus.');go(page)}
+document.getElementById('uForm').onsubmit=async(e)=>{
+  e.preventDefault();const btn=document.getElementById('saveBtn');btn.innerHTML='<span class="spin"></span>';btn.disabled=true
+  const name=document.getElementById('fName').value.trim(),email=document.getElementById('fEmail').value.trim(),pw=document.getElementById('fPw').value,role=document.getElementById('fRole').value,isActive=document.getElementById('fActive').value==='true'
+  if(!editId&&pw.length<8){document.getElementById('mAlert').innerHTML=`<div class="alert alert-err">Password minimal 8 karakter.</div>`;btn.innerHTML='Simpan';btn.disabled=false;return}
+  if(editId){
+    const {error}=await supabase.from('profiles').update({name,email,role,is_active:isActive}).eq('id',editId)
+    if(error){document.getElementById('mAlert').innerHTML=`<div class="alert alert-err">${error.message}</div>`;btn.innerHTML='Simpan';btn.disabled=false;return}
+  } else {
+    const {data:nu,error}=await supabase.auth.signUp({email,password:pw,options:{data:{name}}})
+    if(error){document.getElementById('mAlert').innerHTML=`<div class="alert alert-err">${error.message}</div>`;btn.innerHTML='Simpan';btn.disabled=false;return}
+    if(nu?.user) await supabase.from('profiles').upsert({id:nu.user.id,name,email,role,is_active:isActive})
+  }
+  btn.innerHTML='Simpan';btn.disabled=false
+  toast(editId?'Pengguna diperbarui.':'Pengguna ditambahkan.');closeModal();go(page)
+}
+go()
+</script>
+</body></html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Katalog Produk — DQMART OMI</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div style="background:#fff;border-bottom:1px solid #f3f4f6;padding:22px 0">
+  <div class="wrap"><h1 style="font-size:1.5rem;font-weight:800">Katalog Produk</h1>
+  <p style="font-size:13px;color:#6b7280;margin-top:4px">Semua produk DQMART OMI dengan harga terkini</p></div>
+</div>
+<div class="wrap" style="padding-top:28px;padding-bottom:48px">
+  <div class="filter-layout">
+    <aside class="filter-sidebar">
+      <div class="filter-box">
+        <h3>Filter</h3>
+        <div class="fgrp"><label>Cari Produk</label><input id="q" type="text" placeholder="Nama produk..."></div>
+        <div class="fgrp"><label>Kategori</label><select id="cat"><option value="">Semua</option></select></div>
+        <div class="fgrp"><label>Harga Min (Rp)</label><input id="mn" type="number" placeholder="0"></div>
+        <div class="fgrp"><label>Harga Max (Rp)</label><input id="mx" type="number" placeholder="9999999"></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="go(1)">Terapkan</button>
+        <button class="btn btn-outline" style="width:100%;justify-content:center;margin-top:8px" onclick="reset()">Reset</button>
+      </div>
+    </aside>
+    <div class="filter-main">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:14px">Menampilkan <span id="tot" style="font-weight:700;color:#111">...</span> produk</p>
+      <div class="prod-grid" id="grid"></div>
+      <div id="pag"></div>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { renderNav, renderFooter, prodCard, skelCards, renderPag, supabase } from '../assets/js/app.js'
+renderNav('produk'); renderFooter()
+const PS = 12; let page = 1
+
+const { data: cats } = await supabase.from('categories').select('name,slug').eq('type','product').eq('is_active',true)
+const sel = document.getElementById('cat')
+cats?.forEach(c => sel.innerHTML += `<option value="${c.slug}">${c.name}</option>`)
+
+const p = new URLSearchParams(location.search)
+if (p.get('cat')) sel.value = p.get('cat')
+
+async function go(pg=1){
+  page=pg; document.getElementById('grid').innerHTML=skelCards(8)
+  const q=document.getElementById('q').value.trim()
+  const cat=document.getElementById('cat').value
+  const mn=document.getElementById('mn').value
+  const mx=document.getElementById('mx').value
+  let qb = supabase.from('products').select('*,categories(name,slug)',{count:'exact'}).eq('is_active',true)
+  if(q) qb=qb.ilike('name',`%${q}%`)
+  if(mn) qb=qb.gte('price',mn)
+  if(mx) qb=qb.lte('price',mx)
+  const from=(pg-1)*PS
+  qb=qb.order('created_at',{ascending:false}).range(from,from+PS-1)
+  let {data,count}=await qb
+  if(cat) data=(data||[]).filter(p=>p.categories?.slug===cat)
+  document.getElementById('tot').textContent=count||0
+  document.getElementById('grid').innerHTML=data?.length
+    ? data.map(p=>prodCard(p,'..')).join('')
+    : `<div class="empty" style="grid-column:1/-1"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg><p>Tidak ditemukan. <a onclick="reset()" style="cursor:pointer">Reset</a></p></div>`
+  renderPag('pag',pg,count||0,PS,'go')
+}
+function reset(){
+  document.getElementById('q').value=''
+  document.getElementById('cat').value=''
+  document.getElementById('mn').value=''
+  document.getElementById('mx').value=''
+  go(1)
+}
+document.getElementById('q').addEventListener('keydown',e=>e.key==='Enter'&&go(1))
+window.go=go; window.reset=reset
+go()
+</script>
+</body></html>
